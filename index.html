@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>План ЕГЭ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -399,26 +399,72 @@ form button,#sheet form button{border-radius:14px;text-transform:none;letter-spa
 body::before{animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,2%)}}
 @media (prefers-reduced-motion:reduce){.pt,body::before{animation:none}}
+
+/* ===== недельный процент, виджет года, плавная лента ===== */
+#wtop{margin:0 0 14px}
+.wtc,.ywc{background:var(--card);border:1px solid var(--hi);border-radius:22px;padding:14px 16px;box-shadow:var(--sh,none);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+.wtl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wtp{font-size:34px;font-weight:700;font-family:var(--cond,inherit);letter-spacing:.02em;line-height:1}
+.ywc{margin:8px 0 12px}
+.yc{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mu)}
+.yc b{color:var(--tx);font-size:22px;font-family:var(--cond,inherit);letter-spacing:.03em}
+.yg{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin:10px 0 2px}
+.yg i{aspect-ratio:1;border-radius:2px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--bd)}
+.yg i.f{background:var(--ac);box-shadow:none;opacity:.92}
+.yg i.n{background:var(--ac);box-shadow:none;animation:ypulse 1.8s ease-in-out infinite}
+@keyframes ypulse{0%,100%{opacity:.15}50%{opacity:1}}
+#wkc{will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){.yg i.n{animation:none}}
+
+/* без масштабирования */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:16px!important}
+
+/* ===== таймер фокуса, ровное нижнее меню ===== */
+#nav button,#nav button[data-p=p4]{flex:1 1 0;min-width:0;white-space:nowrap;font-size:11px}
+.fcard{background:var(--card);border:1px solid var(--hi);border-radius:26px;padding:18px 16px;margin-bottom:12px;box-shadow:var(--sh,none);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%)}
+.fring{position:relative;width:min(72vw,270px);aspect-ratio:1;margin:4px auto 14px}
+.fring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fr0{fill:none;stroke:var(--fill);stroke-width:10}
+.fr1{fill:none;stroke:var(--ac);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.ftm{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ftm b{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1;font-family:var(--cond,inherit)}
+.ftm span{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.16em;margin-top:8px}
+.fdur{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:10px}
+.fdur button{min-width:52px;padding:9px 0;border:1px solid var(--bd);border-radius:18px;background:var(--fill);color:var(--tx);font-size:15px;font-weight:600;cursor:pointer}
+.fdur button.on{background:var(--g,var(--ac));border-color:transparent;color:var(--acx)}
+.fdur em{color:var(--mu);font-style:normal;font-size:13px}
+#fsub{justify-content:center;margin-bottom:4px}
+.fbtns{display:flex;gap:10px;margin-top:12px}
+.fbtns button{flex:1;padding:14px;border-radius:16px;border:0;font-size:16px;font-weight:600;cursor:pointer}
+.fprim{background:var(--g,var(--ac));color:var(--acx)}.fsec{background:var(--fill);color:var(--tx)}
+.fs3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}
+.fs3 b{display:block;font-size:32px;font-weight:700;line-height:1;font-family:var(--cond,inherit)}.fs3 span{font-size:11px;color:var(--mu)}
+.fbars{display:flex;align-items:flex-end;gap:6px;height:84px;margin-top:16px}
+.fbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:10px;color:var(--mu)}
+.fbars i{display:block;width:100%;border-radius:6px;background:var(--g,var(--ac));opacity:.9}
 </style>
 </head>
 <body>
 <div id="bgf" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter><g id="p"><path d="M0 0C30-70 130-110 230-70C190-10 90 30 0 0Z" fill="url(#pg)"/><path d="M12-4C80-34 150-54 218-66" fill="none" style="stroke:var(--pv)" stroke-width="1.2"/></g></defs><g filter="url(#bl)" opacity=".55"><g transform="translate(-60 120) rotate(-40) scale(3)"><use href="#p"/></g><g transform="translate(450 500) rotate(195) scale(3.2)"><use href="#p"/></g><g transform="translate(-60 800) rotate(-70) scale(3)"><use href="#p"/></g></g><g opacity=".8"><g transform="translate(-30 150) rotate(-28) scale(1.5)"><use href="#p" class="pt" style="--d:11s;--w:3deg;animation-delay:0s"/></g><g transform="translate(-30 150) rotate(-58) scale(1.25)"><use href="#p" class="pt" style="--d:14s;--w:4deg;animation-delay:-3s"/></g><g transform="translate(-30 150) rotate(2) scale(1.1)"><use href="#p" class="pt" style="--d:13s;--w:3deg;animation-delay:-6s"/></g><g transform="translate(-20 330) rotate(-8) scale(0.9)"><use href="#p" class="pt" style="--d:15s;--w:3deg;animation-delay:-2s"/></g><g transform="translate(430 470) rotate(198) scale(1.5)"><use href="#p" class="pt" style="--d:12s;--w:3deg;animation-delay:-1s"/></g><g transform="translate(430 470) rotate(168) scale(1.3)"><use href="#p" class="pt" style="--d:16s;--w:4deg;animation-delay:-5s"/></g><g transform="translate(430 470) rotate(228) scale(1.15)"><use href="#p" class="pt" style="--d:13s;--w:3deg;animation-delay:-8s"/></g><g transform="translate(430 250) rotate(205) scale(0.8)"><use href="#p" class="pt" style="--d:17s;--w:4deg;animation-delay:-4s"/></g><g transform="translate(-40 790) rotate(-62) scale(1.6)"><use href="#p" class="pt" style="--d:14s;--w:3deg;animation-delay:-2s"/></g><g transform="translate(-40 790) rotate(-88) scale(1.3)"><use href="#p" class="pt" style="--d:12s;--w:4deg;animation-delay:-7s"/></g><g transform="translate(-40 790) rotate(-30) scale(1.1)"><use href="#p" class="pt" style="--d:16s;--w:3deg;animation-delay:-9s"/></g><g transform="translate(430 830) rotate(222) scale(1.2)"><use href="#p" class="pt" style="--d:15s;--w:3deg;animation-delay:-3s"/></g><g transform="translate(200 -30) rotate(70) scale(0.9)"><use href="#p" class="pt" style="--d:18s;--w:3deg;animation-delay:-6s"/></g></g></svg></div>
 <noscript><p style="padding:16px">Для работы календаря нужен JavaScript. Откройте страницу в браузере (Safari, Chrome).</p></noscript>
 <div class="w">
-  <button type="button" id="th" class="th"></button>
+  
   <div id="p1">
   <header id="hero">
     <div class="t4" id="tm4"></div>
     <button type="button" id="tg" class="tg"></button>
     <div class="smalls" id="smalls" hidden></div>
   </header>
-  <div id="top"></div>
+<section id="yw" class="ywc" aria-label="Дни до первого экзамена"></section>
+  <div id="wkc"><div id="top"></div>
   <div class="dayhead"><h3 id="dt"></h3><div class="sub2"><span id="ds"></span><button class="link" id="carry">Перенести на завтра</button></div></div>
   <div id="allday"></div>
-  <div class="tlc"><div id="tl"></div></div>
+  <div class="tlc"><div id="tl"></div></div></div>
   </div>
   <div id="p2" hidden>
     <h2 class="ph">Статистика</h2>
+<div id="wtop"></div>
     <section id="sc">
     <h3>Баллы пробников</h3>
     <div class="ctabs" id="ctabs"></div>
@@ -432,7 +478,7 @@ body::before{animation:drift 26s ease-in-out infinite alternate}
     <ul id="sl"></ul>
   </section>
   <section id="estat"><h3>Ошибки по заданиям</h3><div class="ctabs" id="etabs"></div><div id="epanel"></div></section>
-  <section id="wsec"><h3>Эта неделя</h3><div id="ws"></div></section>
+  <section id="wsec"><h3>Эта неделя по предметам</h3><div id="ws"></div></section>
   </div>
   <div id="p3" hidden>
     <h2 class="ph">Дневник</h2>
@@ -457,8 +503,19 @@ body::before{animation:drift 26s ease-in-out infinite alternate}
     </section>
     <p class="hint2" style="text-align:center;margin-top:18px">Записи хранятся только на этом устройстве.</p>
   </div>
+  <div id="p5" hidden>
+    <h2 class="ph">Фокус</h2>
+    <section class="fcard">
+      <div class="fring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="fr0" cx="110" cy="110" r="98"/><circle class="fr1" id="frp" cx="110" cy="110" r="98"/></svg><div class="ftm"><b id="ftt">25:00</b><span id="ftl">Фокус</span></div></div>
+      <div class="fdur" id="fdur"><button type="button" data-fd="15">15</button><button type="button" data-fd="25">25</button><button type="button" data-fd="45">45</button><button type="button" data-fd="60">60</button><em>мин</em></div>
+      <div class="pills" id="fsub"></div>
+      <div class="fbtns"><button type="button" id="fgo" class="fprim">Старт</button><button type="button" id="frs" class="fsec">Сброс</button></div>
+    </section>
+    <section class="fcard" id="fst"></section>
+  </div>
   <div id="p4" hidden>
     <h2 class="ph">Персонализация</h2>
+    <section id="thm" style="margin-bottom:18px"><h3>Оформление</h3><div class="seg" id="thseg"><button type="button" data-th="light">Светлая</button><button type="button" data-th="dark">Тёмная</button><button type="button" data-th="">Авто</button></div></section>
     <section id="gsec" style="margin-bottom:18px"><h3>Мои предметы и цели по баллам</h3><div id="gs"></div></section>
     <section id="exs">
       <div class="sec-h" style="margin-top:4px"><h3>Даты экзаменов</h3></div>
@@ -474,8 +531,9 @@ body::before{animation:drift 26s ease-in-out infinite alternate}
 <nav id="nav" aria-label="Разделы">
   <button class="on" data-p="p1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>План</button>
   <button data-p="p2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Статистика</button>
+  <button data-p="p5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Фокус</button>
   <button data-p="p3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Дневник</button>
-  <button data-p="p4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Персонализация</button>
+  <button data-p="p4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Настройки</button>
 </nav>
 <button type="button" id="fab" aria-label="Добавить дело"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="ov" id="ov1" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="grab"></div>
@@ -565,13 +623,13 @@ function render(){
   if(lastSel!==sel){const q=new Date(),box=document.querySelector('.tlc');
     const an=sel===today?q.getHours()*60+q.getMinutes()-90:ev.length?Math.min(...ev.map(x=>x.s))-40:8*60;
     box.scrollTop=Math.max(0,(an-H0*60)*HP/60);lastSel=sel}
-  drawStats();tick();
+  drawStats();drawYear();tick();
 }
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-w],[data-d],[data-x],[data-mv]'); if(!el) return;
   if(el.dataset.d){sel=el.dataset.d;view='week'}
   if(el.dataset.mv!==undefined)view=view==='month'?'week':'month';
-  if(el.dataset.w!==undefined){const w=+el.dataset.w;if(w)shift(w);else sel=key(new Date())}
+  if(el.dataset.w!==undefined){const w=+el.dataset.w;if(w){go(w);return}else sel=key(new Date())}
   if(el.dataset.x){const tk=S.tasks.find(t=>t.id===el.dataset.x);if(tk&&tk.rid)S.skip.push(tk.rid+'|'+tk.date);S.tasks=S.tasks.filter(t=>t.id!==el.dataset.x);save()}
   render();
 });
@@ -706,12 +764,54 @@ function drawStats(){
   const wt=S.tasks.filter(t=>ks.includes(t.date)),wd=wt.filter(t=>t.done).length,pct=wt.length?Math.round(wd/wt.length*100):0;
   const rows=Object.keys(CATS).map(k=>{const a=wt.filter(t=>t.cat===k),d=a.filter(t=>t.done).length;
     return a.length?`<div class="cr"><i style="background:${CATS[k][1]}"></i><span>${esc(nm(k))}</span><b>${d} из ${a.length}</b></div>`:''}).join('');
-  $('#ws').innerHTML=`<div class="big2">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div><div class="hint2">Выполнено ${wd} из ${wt.length} дел на этой неделе</div>${rows}`;
+  $('#wtop').innerHTML=`<div class="wtc"><div class="wtl"><span class="cap">Неделя</span><b class="wtp">${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="hint2">Выполнено ${wd} из ${wt.length} дел на этой неделе</div></div>`;
+  $('#ws').innerHTML=rows||'<div class="hint2">Дел на этой неделе пока нет</div>';
 }
+function drawYear(){const el=$('#yw');if(!el)return;const b=nearest(),td=new Date();td.setHours(0,0,0,0);
+  let left=null;if(b){const e=parse(b.d);e.setHours(0,0,0,0);left=Math.max(0,Math.round((e-td)/864e5))}
+  const filled=left===null?0:Math.min(365,Math.max(0,365-left));let sq='';
+  for(let i=0;i<365;i++)sq+='<i class="'+(i<filled?'f':'')+(left!==null&&left>0&&i===filled?' n':'')+'"></i>';
+  const cap=left===null?'<span>Укажите дату экзамена в «Персонализации»</span>':'<span><b>'+left+'</b> '+plural(left,['день','дня','дней'])+' до экзамена · '+esc(nm(b.k))+'</span><span>'+filled+' из 365</span>';
+  el.innerHTML='<div class="yc">'+cap+'</div><div class="yg">'+sq+'</div>'}
+const FK='egefocus';let FT={dur:25,sub:null,mode:'focus',run:false,end:0,left:25*60000};
+try{Object.assign(FT,JSON.parse(localStorage.getItem(FK)||'{}'))}catch(e){}
+if(!Array.isArray(S.focus))S.focus=[];
+let fAudio=null,fLock=null;
+const fsave=()=>{try{localStorage.setItem(FK,JSON.stringify(FT))}catch(e){}};
+const fTotal=()=>(FT.mode==='focus'?FT.dur:(FT.dur>=45?10:5))*60000;
+const fRemain=()=>FT.run?Math.max(0,FT.end-Date.now()):FT.left;
+function fDraw(){const rem=fRemain(),tot=fTotal(),s=Math.max(0,Math.ceil(rem/1000)),C=2*Math.PI*98,p=$('#frp');
+  $('#ftt').textContent=pad(Math.floor(s/60))+':'+pad(s%60);$('#ftl').textContent=FT.mode==='focus'?'Фокус':'Перерыв';
+  p.style.strokeDasharray=C;p.style.strokeDashoffset=C*(1-Math.min(1,rem/tot));
+  $('#fgo').textContent=FT.run?'Пауза':(rem<tot?'Продолжить':'Старт');
+  document.querySelectorAll('[data-fd]').forEach(b=>b.classList.toggle('on',+b.dataset.fd===FT.dur))}
+async function fWake(){try{if(navigator.wakeLock)fLock=await navigator.wakeLock.request('screen')}catch(e){}}
+function fRelease(){try{fLock&&fLock.release()}catch(e){}fLock=null}
+function fBeep(){try{const a=fAudio;if(a)[0,.25,.5].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.15)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function fToggle(){if(FT.run){FT.left=Math.max(0,FT.end-Date.now());FT.run=false;fRelease()}
+  else{try{fAudio=fAudio||new(window.AudioContext||window.webkitAudioContext)();fAudio.resume()}catch(e){}
+    if(FT.left<=0)FT.left=fTotal();FT.end=Date.now()+FT.left;FT.run=true;fWake()}
+  fsave();fDraw()}
+function fReset(){FT.run=false;FT.mode='focus';FT.left=FT.dur*60000;fRelease();fsave();fDraw()}
+function fDone(){FT.run=false;fRelease();
+  if(FT.mode==='focus'){S.focus.push({id:uid(),date:key(new Date()),min:FT.dur,cat:FT.sub||''});save();FT.mode='break'}else FT.mode='focus';
+  FT.left=fTotal();fsave();fBeep();fDraw();fStats()}
+function fSubs(){const a=S.subs||[];$('#fsub').innerHTML=a.map(k=>'<button type="button" class="pl'+(k===FT.sub?' on':'')+'" data-fs="'+k+'"><i style="background:'+CATS[k][1]+'"></i>'+esc(nm(k))+'</button>').join('')}
+function fStats(){const td=key(new Date()),m0=mon(new Date()),ks=[...Array(7)].map((_,i)=>{const x=new Date(m0);x.setDate(x.getDate()+i);return key(x)});
+  const sum=a=>a.reduce((q,x)=>q+x.min,0),T=S.focus.filter(x=>x.date===td),W=S.focus.filter(x=>ks.includes(x.date)),per=ks.map(k=>sum(S.focus.filter(x=>x.date===k))),mx=Math.max(60,...per);
+  $('#fst').innerHTML='<div class="fs3"><div><b>'+sum(T)+'</b><span>мин сегодня</span></div><div><b>'+T.length+'</b><span>'+plural(T.length,['сессия','сессии','сессий'])+'</span></div><div><b>'+sum(W)+'</b><span>мин за неделю</span></div></div><div class="fbars">'+per.map((v,i)=>'<div><i style="height:'+Math.max(3,Math.round(v/mx*56))+'px"></i>'+DN[i]+'</div>').join('')+'</div>'}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#fgo'))fToggle();else if(t.closest('#frs'))fReset();
+  else{const d=t.closest('[data-fd]');if(d&&!FT.run&&FT.mode==='focus'){FT.dur=+d.dataset.fd;FT.left=FT.dur*60000;fsave();fDraw()}
+    const s=t.closest('[data-fs]');if(s){FT.sub=FT.sub===s.dataset.fs?null:s.dataset.fs;fsave();fSubs()}}});
+setInterval(()=>{if(FT.run){if(FT.end<=Date.now())fDone();else fDraw()}},250);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&FT.run){fWake();fDraw()}});
+if(FT.run&&FT.end<=Date.now())fDone();fSubs();fStats();fDraw();
 function showP(id){
   $('#fab').hidden=id!=='p1';
-  ['p1','p2','p3','p4'].forEach(p=>{$('#'+p).hidden=p!==id});
-  if(id==='p3')drawDiary();
+  ['p1','p2','p3','p4','p5'].forEach(p=>{$('#'+p).hidden=p!==id});
+  if(id==='p1')drawYear();if(id==='p5'){fDraw();fStats();fSubs()}if(id==='p3')drawDiary();
   if(id==='p2')drawErrStats();
   if(id==='p4'){drawExams();drawSettings();drawGoals()}
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
@@ -747,10 +847,10 @@ const mq=window.matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>S.theme==='dark'||(S.theme!=='light'&&mq.matches);
 function applyTheme(){
   const d=isDark();document.documentElement.dataset.theme=d?'dark':'light';
-  $('#th').innerHTML=d?SUN:MOON;$('#th').setAttribute('aria-label',d?'Включить светлую тему':'Включить тёмную тему');
+  document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',(b.dataset.th||null)===(S.theme||null)));
   $('#tc').setAttribute('content',d?'#0c0c0d':'#ecebe9');
 }
-$('#th').onclick=()=>{S.theme=isDark()?'light':'dark';save();applyTheme()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b){S.theme=b.dataset.th||null;save();applyTheme()}});
 if(mq.addEventListener)mq.addEventListener('change',()=>{if(!S.theme)applyTheme()});
 applyTheme();
 
@@ -808,7 +908,22 @@ function swipe(el,fn){let x0=0,y0=0,t0=0;
   el.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800)fn(dx<0?1:-1)},{passive:true});
 }
-swipe($('#top'),shift);swipe($('.dayhead'),shift);swipe($('#allday'),shift);
+const wkc=$('#wkc'),RM=matchMedia('(prefers-reduced-motion:reduce)');let wkBusy=0;
+function go(n){if(wkBusy)return;if(RM.matches){shift(n);return}wkBusy=1;const dir=n>0?-1:1,W=innerWidth;
+  wkc.style.transition='transform .2s cubic-bezier(.4,0,1,1),opacity .2s';wkc.style.transform='translateX('+dir*W*.5+'px)';wkc.style.opacity='0';
+  setTimeout(()=>{shift(n);wkc.style.transition='none';wkc.style.transform='translateX('+(-dir*W*.3)+'px)';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{wkc.style.transition='transform .45s cubic-bezier(.2,.9,.25,1),opacity .3s ease-out';wkc.style.transform='';wkc.style.opacity='1';
+      setTimeout(()=>{wkBusy=0;wkc.style.opacity='';wkc.style.transition=''},460)}))},200)}
+function swipe2(el){let x0=0,y0=0,t0=0,lock=0;
+  el.addEventListener('touchstart',e=>{if(wkBusy)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();lock=0;wkc.style.transition='none'},{passive:true});
+  el.addEventListener('touchmove',e=>{if(wkBusy)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(!lock&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy)*1.2?1:2;
+    if(lock===1){wkc.style.transform='translateX('+dx*.8+'px)';wkc.style.opacity=1-Math.min(.55,Math.abs(dx)/innerWidth)}},{passive:true});
+  el.addEventListener('touchend',e=>{if(wkBusy||lock!==1)return;const dx=e.changedTouches[0].clientX-x0,v=Math.abs(dx)/(Date.now()-t0+1);
+    if(Math.abs(dx)>innerWidth*.2||v>.5)go(dx<0?1:-1);
+    else{wkc.style.transition='transform .4s cubic-bezier(.2,.9,.25,1),opacity .3s';wkc.style.transform='';wkc.style.opacity=''}},{passive:true});
+}
+swipe2($('#top'));swipe2($('.dayhead'));swipe2($('#allday'));
 
 /* ---- дневник ---- */
 const MOODS=[['😞','Тяжело'],['🙁','Не очень'],['😐','Нормально'],['🙂','Хорошо'],['😄','Отлично']],MC=['#ff3b30','#ff9500','#ffcc00','#34c759','#30b0c7'];
@@ -860,6 +975,10 @@ function drawSmalls(){
 }
 try{if(window.top!==window.self)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+<script>
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>
