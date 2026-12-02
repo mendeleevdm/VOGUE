@@ -17,6 +17,9 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Jost:wght@300;400;500;600&family=Oswald:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
 <style>
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);max-width:86vw;padding:12px 18px;border-radius:14px;background:var(--tx);color:var(--acx,#fff);font-size:14px;font-weight:500;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:#ff3b30;color:#fff}
 /* ===== аккаунт и облачная синхронизация ===== */
 .authgate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,10,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .authgate[hidden]{display:none}
@@ -1066,7 +1069,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 var FB_CFG={apiKey:"AIzaSyDKEmh29yx_sz57JlTqoHVfp4MZkBoN1wY",authDomain:"vogue-4b2fe.firebaseapp.com",projectId:"vogue-4b2fe",storageBucket:"vogue-4b2fe.firebasestorage.app",messagingSenderId:"129011118681",appId:"1:129011118681:web:3a15e2320aaf6989967748",measurementId:"G-XH2VS7Z797"};
 var fbAuth=null,fbDB=null,curUser=null,authMode='in',cloudTimer=null;
 function fbReady(){return typeof firebase!=='undefined'&&FB_CFG.apiKey}
-function authErr(e){var m={'auth/email-already-in-use':'Такая почта уже зарегистрирована.','auth/invalid-email':'Неверный формат почты.','auth/weak-password':'Пароль слишком короткий (минимум 6 символов).','auth/wrong-password':'Неверный пароль.','auth/user-not-found':'Пользователь с такой почтой не найден.','auth/too-many-requests':'Слишком много попыток. Попробуйте позже.','auth/invalid-credential':'Неверная почта или пароль.','auth/network-request-failed':'Нет соединения с сервером.'};return m[e.code]||'Ошибка: '+e.message}
+function authErr(e){var m={'auth/email-already-in-use':'Такая почта уже зарегистрирована.','auth/invalid-email':'Неверный формат почты.','auth/weak-password':'Пароль слишком короткий (минимум 6 символов).','auth/wrong-password':'Неверный пароль.','auth/user-not-found':'Пользователь с такой почтой не найден.','auth/too-many-requests':'Слишком много попыток. Попробуйте позже.','auth/invalid-credential':'Неверная почта или пароль.','auth/network-request-failed':'Нет соединения с сервером.','auth/popup-blocked':'Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для этого сайта и попробуйте снова.','auth/popup-closed-by-user':'Окно входа было закрыто раньше, чем вход завершился.','auth/cancelled-popup-request':'Уже выполняется другой вход, подождите.','auth/unauthorized-domain':'Этот адрес сайта не разрешён в настройках Firebase (Authorized domains).'};return m[e.code]||'Ошибка: '+e.message}
 function loadCloud(uid){fbDB.collection('users').doc(uid).get().then(function(doc){
     if(doc.exists){Object.assign(S,doc.data()||{});try{localStorage.setItem('egeplan',JSON.stringify(S))}catch(e){}render()}
     else fbDB.collection('users').doc(uid).set(JSON.parse(JSON.stringify(S))).catch(function(e){console.error(e)})
@@ -1074,16 +1077,28 @@ function loadCloud(uid){fbDB.collection('users').doc(uid).get().then(function(do
 function pushCloud(){if(!curUser||!fbDB)return;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(function(){fbDB.collection('users').doc(curUser.uid).set(JSON.parse(JSON.stringify(S))).catch(function(e){console.error(e)})},1200)}
 function drawAcc(){var el=$('#accbox');if(!el)return;
-  if(curUser)el.innerHTML='<div class="drow nb"><span>Вы вошли как</span><span class="dv">'+esc(curUser.email)+'</span></div><button type="button" class="drow danger" id="alogout">Выйти</button>';
+  if(curUser)el.innerHTML='<div class="drow nb"><span>Вы вошли как</span><span class="dv">'+esc(curUser.email)+'</span></div><div class="drow nb"><span>Синхронизация</span><span class="dv" id="accsync">включена</span></div><button type="button" class="drow danger" id="alogout">Выйти</button>';
   else el.innerHTML=fbReady()?'<button type="button" class="drow" id="aopen"><span>Войти или создать аккаунт</span><span class="chev">›</span></button><div class="hint2">Данные хранятся только на этом устройстве, пока вы не вошли.</div>':'<div class="hint2">Облачные аккаунты ещё не настроены.</div>'}
+function toast(msg,bad){var t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+  t.textContent=msg;t.className=bad?'bad':'';t.classList.add('on');clearTimeout(window.__toastT);
+  window.__toastT=setTimeout(function(){t.classList.remove('on')},3200)}
 function fbInit(){if(!fbReady())return;
-  try{firebase.initializeApp(FB_CFG);fbAuth=firebase.auth();fbDB=firebase.firestore()}catch(e){console.error(e);return}
-  fbAuth.getRedirectResult().catch(function(e){if(e&&e.code)$('#aerr').textContent=authErr(e)});
-  fbAuth.onAuthStateChanged(function(u){curUser=u;drawAcc();
-    if(u){$('#authgate').hidden=true;document.body.style.overflow='';loadCloud(u.uid)}})}
+  try{firebase.initializeApp(FB_CFG);fbAuth=firebase.auth();fbDB=firebase.firestore();
+    fbAuth.setPersistence&&fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+  }catch(e){console.error(e);return}
+  var first=true;
+  fbAuth.onAuthStateChanged(function(u){var was=curUser;curUser=u;drawAcc();
+    if(u){$('#aerr').style.color='';$('#aerr').textContent='';$('#authgate').hidden=true;document.body.style.overflow='';
+      if(!first||!was)toast('Вы вошли как '+u.email);
+      loadCloud(u.uid)}
+    first=false})}
 document.addEventListener('click',function(e){
   if(e.target.closest('#aopen')){$('#authgate').hidden=false;document.body.style.overflow='hidden';return}
-  if(e.target.closest('#agoogle')){$('#aerr').style.color='';$('#aerr').textContent='';var gp=new firebase.auth.GoogleAuthProvider();fbAuth.signInWithRedirect(gp);return}
+  if(e.target.closest('#agoogle')){var gb=$('#agoogle');if(gb.disabled)return;gb.disabled=true;var gtxt=gb.textContent;gb.textContent='Входим…';$('#aerr').style.color='';$('#aerr').textContent='';
+    var gdone=false,gto=setTimeout(function(){if(gdone)return;gdone=true;gb.disabled=false;gb.textContent=gtxt;
+      $('#aerr').textContent='Окно входа не открылось. Если приложение добавлено на экран «Домой», откройте сайт в обычном Safari и войдите там один раз.'},8000);
+    fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){if(gdone)return;gdone=true;clearTimeout(gto);$('#aerr').textContent=authErr(e)})
+      .finally(function(){if(gdone)return;gdone=true;clearTimeout(gto);gb.disabled=false;gb.textContent=gtxt});return}
   if(e.target.closest('#askip')){$('#authgate').hidden=true;document.body.style.overflow='';return}
   if(e.target.closest('#alogout')){fbAuth.signOut();return}
   if(e.target.closest('#atoggle')){authMode=authMode==='in'?'up':'in';$('#asub').textContent=authMode==='in'?'Войти':'Создать аккаунт';$('#authhint').textContent=authMode==='in'?'Войдите, чтобы ваши данные сохранялись в облаке и были доступны на любом устройстве.':'Создайте аккаунт, чтобы не потерять свои данные.';$('#aerr').textContent='';return}
@@ -1091,9 +1106,11 @@ document.addEventListener('click',function(e){
     fbAuth.sendPasswordResetEmail(em).then(function(){$('#aerr').style.color='var(--ac)';$('#aerr').textContent='Письмо для сброса пароля отправлено.'}).catch(function(e){$('#aerr').style.color='';$('#aerr').textContent=authErr(e)});return}
 });
 document.addEventListener('submit',function(e){if(e.target.id!=='authform')return;e.preventDefault();
-  var em=$('#aemail').value.trim(),pw=$('#apass').value;$('#aerr').style.color='';$('#aerr').textContent='';
+  var sb=$('#asub');if(sb.disabled)return;var em=$('#aemail').value.trim(),pw=$('#apass').value;$('#aerr').style.color='';$('#aerr').textContent='';
+  var stxt=sb.textContent;sb.disabled=true;sb.textContent='Входим…';
   var fn=authMode==='in'?fbAuth.signInWithEmailAndPassword(em,pw):fbAuth.createUserWithEmailAndPassword(em,pw);
-  fn.catch(function(e){$('#aerr').textContent=authErr(e)})});
+  fn.catch(function(e){$('#aerr').textContent=authErr(e)}).finally(function(){sb.disabled=false;sb.textContent=stxt})});
+document.addEventListener('click',function(e){if(e.target.closest('#alogout'))setTimeout(function(){toast('Вы вышли из аккаунта')},50)});
 fbInit();drawAcc();
 </script>
 <script>
