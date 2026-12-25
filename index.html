@@ -681,8 +681,9 @@ html.xmas #xmastrees path,html.xmas #xmastrees polygon,html.xmas #xmastrees rect
   <div class="snowmsg">
     <div class="snowemoji">❄️</div>
     <h2>Вас здесь намело снегом</h2>
-    <p>Вы давно не заходили. Потрясите телефон или проведите пальцем по экрану, чтобы стряхнуть снег.</p>
+    <p>Вы давно не заходили. Стряхните снег: проведите по экрану пальцем или мышью, а на телефоне можно потрясти.</p>
     <div class="snowbar"><i id="snowbarfill"></i></div>
+    <button type="button" class="link" id="snowskip" style="margin-top:14px">Пропустить</button>
   </div>
 </div>
 <div id="ftw" class="ftw" hidden role="button" tabindex="0" aria-label="Открыть таймер фокуса"><i id="ftwd"></i><b id="ftwt">25:00</b><span id="ftwl">Фокус</span></div>
@@ -734,7 +735,7 @@ const SUBJ=['mat','rus','soc','his','phy','chem','inf','bio','geo','lit','eng','
 if(!Array.isArray(S.subs)){const u=SUBJ.filter(k=>S.scores.some(x=>x.sub===k)||S.goals[k]>=1);S.subs=u.length?u:['mat','rus']}
 if(!S.exams)S.exams={};
 if(S.exam){S.subs.forEach(k=>{if(!S.exams[k])S.exams[k]=S.exam});S.exam=''}
-const save=()=>{try{localStorage.setItem('egeplan',JSON.stringify(S))}catch(e){}pushCloud()};
+const save=()=>{S._ts=Math.max(Date.now(),(+S._ts||0)+1);try{localStorage.setItem('egeplan',JSON.stringify(S))}catch(e){}pushCloud()};
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1227,15 +1228,40 @@ try{if(window.top!==window.self)document.documentElement.classList.add('emb')}ca
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 var FB_CFG={apiKey:"AIzaSyDKEmh29yx_sz57JlTqoHVfp4MZkBoN1wY",authDomain:"vogue-4b2fe.firebaseapp.com",projectId:"vogue-4b2fe",storageBucket:"vogue-4b2fe.firebasestorage.app",messagingSenderId:"129011118681",appId:"1:129011118681:web:3a15e2320aaf6989967748",measurementId:"G-XH2VS7Z797"};
-var fbAuth=null,fbDB=null,curUser=null,authMode='in',cloudTimer=null;
+var fbAuth=null,fbDB=null,curUser=null,authMode='in',cloudTimer=null,cloudReady=false,cloudUnsub=null;
 function fbReady(){return typeof firebase!=='undefined'&&FB_CFG.apiKey}
 function authErr(e){var m={'auth/email-already-in-use':'Такая почта уже зарегистрирована.','auth/invalid-email':'Неверный формат почты.','auth/weak-password':'Пароль слишком короткий (минимум 6 символов).','auth/wrong-password':'Неверный пароль.','auth/user-not-found':'Пользователь с такой почтой не найден.','auth/too-many-requests':'Слишком много попыток. Попробуйте позже.','auth/invalid-credential':'Неверная почта или пароль.','auth/network-request-failed':'Нет соединения с сервером.','auth/popup-blocked':'Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для этого сайта и попробуйте снова.','auth/popup-closed-by-user':'Окно входа было закрыто раньше, чем вход завершился.','auth/cancelled-popup-request':'Уже выполняется другой вход, подождите.','auth/unauthorized-domain':'Этот адрес сайта не разрешён в настройках Firebase (Authorized domains).'};return m[e.code]||'Ошибка: '+e.message}
-function loadCloud(uid){fbDB.collection('users').doc(uid).get().then(function(doc){
-    if(doc.exists){Object.assign(S,doc.data()||{});try{localStorage.setItem('egeplan',JSON.stringify(S))}catch(e){}render()}
-    else fbDB.collection('users').doc(uid).set(JSON.parse(JSON.stringify(S))).catch(function(e){console.error(e)})
-  }).catch(function(e){console.error(e)})}
-function pushCloud(){if(!curUser||!fbDB)return;clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(function(){fbDB.collection('users').doc(curUser.uid).set(JSON.parse(JSON.stringify(S))).catch(function(e){console.error(e)})},1200)}
+function cloudMerge(local,remote){/* объединяем локальные (гостевые) данные с облачными; при конфликте главнее облако */
+  var out=Object.assign({},local,remote);
+  ['tasks','rec','scores','focus','notes','errs'].forEach(function(k){
+    var seen={},arr=[];(remote[k]||[]).concat(local[k]||[]).forEach(function(x){if(!x||!x.id||seen[x.id])return;seen[x.id]=1;arr.push(x)});
+    if(remote[k]||local[k])out[k]=arr});
+  if(remote.skip||local.skip)out.skip=Array.from(new Set((remote.skip||[]).concat(local.skip||[])));
+  ['mood','goals','exams','cats'].forEach(function(k){out[k]=Object.assign({},local[k]||{},remote[k]||{})});
+  out._ts=Math.max(+remote._ts||0,+local._ts||0);
+  return out}
+function cloudPaint(){try{render()}catch(e){}try{drawDiary()}catch(e){}try{drawScores()}catch(e){}try{drawSettings()}catch(e){}try{drawExams()}catch(e){}try{drawStats()}catch(e){}try{tick()}catch(e){}}
+function cloudApply(d){Object.assign(S,d||{});try{localStorage.setItem('egeplan',JSON.stringify(S))}catch(e){}cloudPaint()}
+function loadCloud(uid){
+  if(cloudUnsub){cloudUnsub();cloudUnsub=null}
+  cloudReady=false;
+  cloudUnsub=fbDB.collection('users').doc(uid).onSnapshot(function(snap){
+    var first=!cloudReady,data=snap.exists?snap.data():null;
+    if(first){
+      cloudReady=true;
+      if(!data){pushCloud();return}
+      if(typeof data._ts!=='number'||(+data._ts||0)>=(+S._ts||0)){cloudApply(data);return}
+      cloudApply(cloudMerge(S,data));pushCloud();return
+    }
+    if(!data){pushCloud();return}
+    if((+data._ts||0)>(+S._ts||0))cloudApply(data)
+  },function(e){console.error(e);cloudReady=true})}
+function pushCloud(){if(!curUser||!fbDB||!cloudReady)return;clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(function(){cloudTimer=null;if(!curUser||!fbDB)return;
+    fbDB.collection('users').doc(curUser.uid).set(JSON.parse(JSON.stringify(S))).catch(function(e){console.error(e)})},700)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden||!cloudTimer||!curUser||!fbDB||!cloudReady)return;
+  clearTimeout(cloudTimer);cloudTimer=null;
+  fbDB.collection('users').doc(curUser.uid).set(JSON.parse(JSON.stringify(S))).catch(function(e){console.error(e)})})
 function drawAcc(){var el=$('#accbox');if(!el)return;
   if(curUser)el.innerHTML='<div class="drow nb"><span>Вы вошли как</span><span class="dv">'+esc(curUser.email)+'</span></div><div class="drow nb"><span>Синхронизация</span><span class="dv" id="accsync">включена</span></div><button type="button" class="drow danger" id="alogout">Выйти</button>';
   else el.innerHTML=fbReady()?'<button type="button" class="drow" id="aopen"><span>Войти или создать аккаунт</span><span class="chev">›</span></button><div class="hint2">Данные хранятся только на этом устройстве, пока вы не вошли.</div>':'<div class="hint2">Облачные аккаунты ещё не настроены.</div>'}
@@ -1247,10 +1273,11 @@ function fbInit(){if(!fbReady())return;
     fbAuth.setPersistence&&fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
   }catch(e){console.error(e);return}
   var first=true;
-  fbAuth.onAuthStateChanged(function(u){var was=curUser;curUser=u;drawAcc();
+  fbAuth.onAuthStateChanged(function(u){curUser=u;drawAcc();
     if(u){$('#aerr').style.color='';$('#aerr').textContent='';$('#authgate').hidden=true;document.body.style.overflow='';
-      if(!first||!was)toast('Вы вошли как '+u.email);
+      if(!first)toast('Вы вошли как '+u.email);
       loadCloud(u.uid)}
+    else{if(cloudUnsub){cloudUnsub();cloudUnsub=null}cloudReady=false}
     first=false})}
 document.addEventListener('click',function(e){
   if(e.target.closest('#aopen')){$('#authgate').hidden=false;document.body.style.overflow='hidden';return}
@@ -1298,18 +1325,36 @@ function snowCheck(){let last=null;try{last=+localStorage.getItem(SNOWKEY)}catch
 let snowProg=0,snowDone=false;
 function snowAdd(v){if(snowDone)return;snowProg=Math.min(100,snowProg+v);const b=$('#snowbarfill');if(b)b.style.width=snowProg+'%';
   if(snowProg>=100){snowDone=true;snowMark();const el=$('#snowlock');el.classList.add('cleared');setTimeout(()=>{el.hidden=true},500)}}
-function showSnowlock(){const el=$('#snowlock');if(!el||el.__on)return;el.__on=1;el.hidden=false;snowProg=0;snowDone=false;
-  let lx=0,ly=0,drag=false,sx=null,sy=null,sz=null,lastShake=0;
-  el.addEventListener('touchstart',e=>{const t=e.touches[0];lx=t.clientX;ly=t.clientY;drag=true},{passive:true});
-  el.addEventListener('touchmove',e=>{if(!drag)return;const t=e.touches[0],d=Math.hypot(t.clientX-lx,t.clientY-ly);lx=t.clientX;ly=t.clientY;snowAdd(d*.2)},{passive:true});
-  el.addEventListener('touchend',()=>{drag=false},{passive:true});
-  function onMotion(e){const a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x===null)return;
-    if(sx===null){sx=a.x;sy=a.y;sz=a.z;return}
-    const d=Math.abs(a.x-sx)+Math.abs(a.y-sy)+Math.abs(a.z-sz);sx=a.x;sy=a.y;sz=a.z;
-    const n=Date.now();if(d>14&&n-lastShake>120){lastShake=n;snowAdd(9)}}
-  if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-    el.addEventListener('click',()=>{DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')window.addEventListener('devicemotion',onMotion)}).catch(()=>{})},{once:true})
-  }else if(typeof DeviceMotionEvent!=='undefined'){window.addEventListener('devicemotion',onMotion)}
+function showSnowlock(){const el=$('#snowlock');if(!el)return;
+  const st=el.__st||(el.__st={lx:0,ly:0,drag:false,sx:null,sy:null,sz:null,shake:0});
+  if(!el.__on){el.__on=1;
+    const move=(x,y)=>{const d=Math.hypot(x-st.lx,y-st.ly);st.lx=x;st.ly=y;if(d>0)snowAdd(Math.min(d,60)*.25)};
+    if(window.PointerEvent){
+      el.addEventListener('pointerdown',e=>{st.lx=e.clientX;st.ly=e.clientY;st.drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+      el.addEventListener('pointermove',e=>{if(st.drag)move(e.clientX,e.clientY)});
+      el.addEventListener('pointerup',()=>{st.drag=false});
+      el.addEventListener('pointercancel',()=>{st.drag=false});
+    }else{
+      el.addEventListener('touchstart',e=>{const t=e.touches[0];st.lx=t.clientX;st.ly=t.clientY;st.drag=true},{passive:true});
+      el.addEventListener('touchmove',e=>{if(!st.drag)return;const t=e.touches[0];move(t.clientX,t.clientY)},{passive:true});
+      el.addEventListener('touchend',()=>{st.drag=false},{passive:true});
+    }
+    const skip=$('#snowskip');
+    if(skip)skip.addEventListener('click',()=>{if(snowDone)return;snowDone=true;snowProg=100;snowMark();el.classList.add('cleared');setTimeout(()=>{el.hidden=true},500)});
+    el.addEventListener('keydown',e=>{if(e.key==='Escape'&&skip)skip.click()});
+    function onMotion(e){const a=e.accelerationIncludingGravity||e.acceleration;if(!a||a.x===null)return;
+      if(st.sx===null){st.sx=a.x;st.sy=a.y;st.sz=a.z;return}
+      const d=Math.abs(a.x-st.sx)+Math.abs(a.y-st.sy)+Math.abs(a.z-st.sz);st.sx=a.x;st.sy=a.y;st.sz=a.z;
+      const n=Date.now();if(d>14&&n-st.shake>120){st.shake=n;snowAdd(9)}}
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+      el.addEventListener('click',e=>{if(el.__perm||e.target.closest&&e.target.closest('#snowskip'))return;el.__perm=1;
+        DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')window.addEventListener('devicemotion',onMotion)}).catch(()=>{})})
+    }else if(typeof DeviceMotionEvent!=='undefined'){window.addEventListener('devicemotion',onMotion)}
+  }
+  st.drag=false;st.sx=null;st.sy=null;st.sz=null;st.shake=0;
+  el.classList.remove('cleared');el.hidden=false;snowProg=0;snowDone=false;
+  const b=$('#snowbarfill');if(b)b.style.width='0%';
+  const sk=$('#snowskip');if(sk)try{sk.focus({preventScroll:true})}catch(_){}
 }
 if(S.xmas===undefined)S.xmas=true;
 applyXmas();
